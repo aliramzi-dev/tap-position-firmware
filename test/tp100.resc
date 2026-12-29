@@ -1,0 +1,17 @@
+include $ORIGIN/tp100.cs
+mach create "tp100"
+machine LoadPlatformDescription @platforms/cpus/stm32g0.repl
+sysbus Unregister sysbus.adc
+sysbus Unregister sysbus.rcc
+machine LoadPlatformDescriptionFromString "tap: Analog.TP100_Adc @ sysbus 0x40012400"
+machine LoadPlatformDescriptionFromString "clk: Miscellaneous.TP100_Rcc @ sysbus 0x40021000"
+machine LoadPlatformDescriptionFromString "ee: I2C.TP100_Eeprom @ i2c1 0x50"
+machine LoadPlatformDescriptionFromString "tamp: Memory.MappedMemory @ sysbus 0x4000B000 { size: 0x400 }"
+sysbus LoadELF $ORIGIN/../.pio/build/tp100/firmware.elf
+emulation CreateServerSocketTerminal $bus "bus" false
+connector Connect sysbus.usart1 bus
+macro reset
+"""
+    sysbus LoadELF $ORIGIN/../.pio/build/tp100/firmware.elf
+"""
+logLevel 3
